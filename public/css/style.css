@@ -82,8 +82,10 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 }
 .logo { display: flex; flex-shrink: 0; align-items: center; gap: 8px; font-weight: 800; font-size: 18px; color: var(--ink); letter-spacing: 0; white-space: nowrap; }
 .logo svg { width: 26px; height: 26px; }
+.logo img.brand-wordmark { width: 150px; height: auto; max-width: 100%; }
 .logo .en { font-size: 11px; color: var(--gray-3); letter-spacing: 2px; font-weight: 600; margin-left: 2px; align-self: center; }
 .footer-brand .logo .en { color: var(--gray-3) !important; }
+.footer-brand .logo img.brand-wordmark { filter: brightness(0) invert(1); }
 
 .nav-links { display: flex; min-width: 0; flex: 1; gap: 0; }
 .nav-scrim { display: none; }
@@ -916,6 +918,9 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 /* 响应式 */
 @media (max-width: 1360px) {
   .logo .en { display: none; }
+}
+@media (max-width: 480px) {
+  .logo img.brand-wordmark { width: 132px; }
 }
 @media (max-width: 1280px) and (min-width: 1025px) {
   .navbar .container { gap: 6px; }

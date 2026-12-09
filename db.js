@@ -21,7 +21,7 @@ initSchema(db);
 const defaultSettings = {
   site_name: '起元星启',
   brand_name: '起元星启',
-  company_legal_name: '桂林起元星启科技有限公司',
+  company_legal_name: '起元星启',
   site_tagline: '让三维创意成为学习成果',
   business_scope: '面向学生与学校的 3D 建模、3D 打印、科创项目服务',
   campus_summary: '桂林本地课程与学校合作服务，校区与班期信息请通过后台完善。',
@@ -31,9 +31,9 @@ const defaultSettings = {
   contact_address: '桂林市（教学地址与校区信息待完善）',
   contact_hours: '课程咨询时间请预约确认',
   icp: '',
-  copyright: '© 2026 桂林起元星启科技有限公司 版权所有',
+  copyright: '© 2026 起元星启 版权所有',
   seo_default_title: '起元星启｜3D 建模与打印学习平台',
-  seo_default_description: '桂林起元星启科技有限公司，提供 3D 建模、3D 打印、科创项目与学校创客课程支持。',
+  seo_default_description: '起元星启，提供 3D 建模、3D 打印、科创项目与学校创客课程支持。',
   social_wechat: '#',
   social_weibo: '#',
   social_bilibili: '#',
@@ -91,7 +91,7 @@ if (!qiyuanMigration) {
 
     db.prepare('DELETE FROM heroes').run();
     const addHero = db.prepare(`INSERT INTO heroes (title,highlight,subtitle,lead,tag,image,link,link_text,link2,link2_text,sort,status) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`);
-    addHero.run('让三维创意', '成为学习成果', '桂林起元星启科技有限公司', '面向初中、高中学生开展 3D 建模、3D 打印、科创项目与学校创客课程支持。', '初高中三维创作教育', '', 'courses/index.html', '查看课程', 'explore/ecosystem.html', '发现模型生态', 1, 'published');
+    addHero.run('让三维创意', '成为学习成果', '起元星启', '面向初中、高中学生开展 3D 建模、3D 打印、科创项目与学校创客课程支持。', '初高中三维创作教育', '', 'courses/index.html', '查看课程', 'explore/ecosystem.html', '发现模型生态', 1, 'published');
     addHero.run('设备选型', '服务于教学', '五款教学设备参考', '结合课程目标、学生年级与项目类型，获得更合适的设备与材料建议。', '课程设备参考', '', 'products.html', '查看设备参考', 'trial.html', '预约试听', 2, 'published');
   });
   migrate();
@@ -192,7 +192,7 @@ if (!qiyuanQuestionnaireV1) {
     [
       ['brand_name', '起元星启'],
       ['site_name', '起元星启'],
-      ['company_legal_name', '桂林起元星启科技有限公司'],
+      ['company_legal_name', '起元星启'],
       ['business_scope', '立足 3D 数字化应用领域，以 3D 建模设计与 3D 打印服务为核心，同时开展面向企业与院校的 3D 技术培训。'],
       ['site_tagline', '3D × 创造 × 落地'],
       ['campus_summary', '服务地区：广西桂林；支持全国学校、企业与个人客户合作咨询。'],
@@ -202,7 +202,7 @@ if (!qiyuanQuestionnaireV1) {
       ['contact_hours', '课程与合作咨询请提前预约'],
       ['course_catalog_visibility', 'public'],
       ['seo_default_title', '起元星启｜3D 建模、打印与科创项目服务'],
-      ['seo_default_description', '桂林起元星启科技有限公司，提供 3D 建模、3D 打印、设备与耗材参考、学校课程及科创项目支持。'],
+      ['seo_default_description', '起元星启，提供 3D 建模、3D 打印、设备与耗材参考、学校课程及科创项目支持。'],
       ['stat1_value', '3D'],
       ['stat1_label', '建模 · 打印 · 教学'],
       ['stat1_unit', '三位一体'],
@@ -219,6 +219,20 @@ if (!qiyuanQuestionnaireV1) {
     db.prepare("INSERT INTO settings (key,value) VALUES ('migration_qiyuan_questionnaire_v1','done') ON CONFLICT(key) DO UPDATE SET value='done'").run();
   });
   migrateQuestionnaire();
+}
+
+// Replace the previous footer/legal-name copy on existing installations.
+const primstrtBrandMigration = db.prepare("SELECT value FROM settings WHERE key='migration_primstrt_brand_v1'").get();
+if (!primstrtBrandMigration) {
+  const migrateBrand = db.transaction(() => {
+    const setSetting = db.prepare('INSERT INTO settings (key,value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value');
+    setSetting.run('company_legal_name', '起元星启');
+    setSetting.run('copyright', '© 2026 起元星启 版权所有');
+    setSetting.run('seo_default_description', '起元星启，提供 3D 建模、3D 打印、科创项目与学校创客课程支持。');
+    db.prepare(`UPDATE heroes SET subtitle=replace(subtitle, '桂林起元星启科技有限公司', '起元星启') WHERE subtitle LIKE ?`).run('%桂林起元星启科技有限公司%');
+    setSetting.run('migration_primstrt_brand_v1', 'done');
+  });
+  migrateBrand();
 }
 
 const educationCaseCount = db.prepare('SELECT COUNT(*) AS c FROM education_cases').get().c;
@@ -328,7 +342,7 @@ if (!qiyuanContentVisualsV1) {
     applyIndustryNews();
     db.prepare("UPDATE settings SET value=? WHERE key='business_scope'").run('面向学生与学校的 3D 建模、3D 打印、科创项目服务');
     db.prepare("UPDATE settings SET value=? WHERE key='seo_default_title'").run('起元星启｜3D 建模与打印学习平台');
-    db.prepare("UPDATE settings SET value=? WHERE key='seo_default_description'").run('桂林起元星启科技有限公司，提供 3D 建模、3D 打印、科创项目与学校创客课程支持。');
+    db.prepare("UPDATE settings SET value=? WHERE key='seo_default_description'").run('起元星启，提供 3D 建模、3D 打印、科创项目与学校创客课程支持。');
     db.prepare("UPDATE settings SET value=? WHERE key='stat1_label'").run('学习路径（基础至项目）');
     db.prepare(`UPDATE products SET spec_json=replace(replace(replace(spec_json,'初中 / 高中','基础至项目'),'初中','基础入门'),'高中','项目进阶')` ).run();
     db.prepare(`UPDATE education_cases SET grade_band='基础至项目' WHERE grade_band LIKE '%初中%' OR grade_band LIKE '%高中%'`).run();

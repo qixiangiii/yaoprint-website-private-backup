@@ -275,7 +275,7 @@ const settings = {
   contact_phone: '400-123-4567',
   contact_address: '深圳市南山区高新南一道 88 号',
   icp: '粤ICP备2021138226号-2',
-  copyright: '© 2026 起元星启科技有限公司 · 起元星启 版权所有',
+  copyright: '© 2026 起元星启 版权所有',
   social_wechat: '#',
   social_weibo: '#',
   social_bilibili: '#',
